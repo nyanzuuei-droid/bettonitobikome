@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>電気を消したら3秒で布団に入れ 〜暗闇一筆書きエンドレス〜</title>
+
+  <!-- OGP設定（公開後にURLを自分のGitHub PagesのURLに書き換えてください） -->
+  <meta property="og:title" content="電気を消したら3秒で布団に入れ 〜暗闇一筆書きエンドレス〜" />
+  <meta property="og:description" content="電気を消した瞬間、真っ暗な部屋を指1本の一筆書きで3秒以内に布団へ！変な形の部屋・床の穴・ブラクラ妨害を乗り越え何夜生き残れるか？" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #020305;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #f8fafc;
+    }
+
+    /* スマホ縦画面ファースト */
+    #phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #090b10;
+    }
+
+    @media (min-width: 450px) {
+      #phone-frame {
+        height: 94dvh;
+        border-radius: 30px;
+        box-shadow: 0 25px 75px rgba(0, 0, 0, 0.96), 0 0 0 7px #1b1f27;
+      }
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* レトロPC風ブラクラポップアップ（スワイプを邪魔しないよう pointer-events: none 必須） */
+    .retro-popup {
+      position: absolute;
+      pointer-events: none;
+      background: #d4d0c8;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+      color: #000000;
+      font-family: 'MS PGothic', 'Noto Sans JP', monospace;
+      animation: popAppear 0.08s ease-out forwards;
+      z-index: 35;
+    }
+
+    .retro-titlebar {
+      background: linear-gradient(90deg, #7f1d1d 0%, #dc2626 100%);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @keyframes popAppear {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 激しい画面揺れ */
+    @keyframes hardShake {
+      0%, 100% { transform: translate(0, 0); }
+      12% { transform: translate(-11px, -5px) rotate(-1.5deg); }
+      25% { transform: translate(11px, 5px) rotate(1.5deg); }
+      37% { transform: translate(-13px, 4px) rotate(-1deg); }
+      50% { transform: translate(12px, -4px) rotate(1deg); }
+      62% { transform: translate(-8px, 6px); }
+      75% { transform: translate(8px, -6px); }
+      88% { transform: translate(-4px, 2px); }
+    }
+    .animate-hard-shake {
+      animation: hardShake 0.16s linear infinite;
+    }
+
+    /* ホラーストロボ */
+    @keyframes strobeFlash {
+      0% { background-color: #000000; }
+      25% { background-color: #991b1b; }
+      50% { background-color: #ffffff; filter: invert(1); }
+      75% { background-color: #450a0a; }
+      100% { background-color: #000000; }
+    }
+    .animate-strobe {
+      animation: strobeFlash 0.12s steps(1) infinite;
+    }
+
+    /* コミカルスタンプ */
+    @keyframes stampSlam {
+      0% { transform: scale(2.8) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(-10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+    }
+    .animate-stamp {
+      animation: stampSlam 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* リザルト画面：初獲得「死因称号」ハンコスタンプ演出 */
+    @keyframes titleStampSlam {
+      0% { transform: scale(2.6) rotate(-14deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+    }
+    .animate-title-stamp {
+      animation: titleStampSlam 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 1夜クリア時：瞬間生還バッジポップ */
+    @keyframes badgePop {
+      0% { transform: scale(0.5) translateY(14px); opacity: 0; }
+      60% { transform: scale(1.08) translateY(-3px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-badge-pop {
+      animation: badgePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif JP', serif;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .tap-btn {
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .tap-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <div id="phone-frame">
+
+    <!-- トースト通知（alert代替） -->
+    <div id="toast-msg" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 border border-slate-600 text-xs font-bold text-white shadow-xl whitespace-nowrap">
+      メッセージ
+    </div>
+
+    <!-- ブラクラ風ポップアップ用コンテナ（pointer-events: none で操作妨害ゼロ） -->
+    <div id="blacra-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
+
+    <!-- ホラージャンプスケア演出 -->
+    <div id="horror-overlay" class="hidden absolute inset-0 z-50 bg-black flex flex-col items-center justify-center p-4">
+      <svg viewBox="0 0 300 300" class="w-64 h-64 drop-shadow-[0_0_28px_rgba(220,38,38,0.95)]">
+        <ellipse cx="150" cy="150" rx="108" ry="132" fill="#09090b" stroke="#3f0808" stroke-width="5"/>
+        <path d="M55 122 Q100 85 135 122 Q100 155 55 122 Z" fill="#f1f5f9"/>
+        <circle cx="96" cy="122" r="14" fill="#050505"/>
+        <circle cx="96" cy="122" r="4" fill="#dc2626"/>
+        <path d="M165 122 Q200 85 245 122 Q200 155 165 122 Z" fill="#f1f5f9"/>
+        <circle cx="204" cy="122" r="14" fill="#050505"/>
+        <circle cx="204" cy="122" r="4" fill="#dc2626"/>
+        <path d="M84 206 Q150 262 216 206 Q150 184 84 206 Z" fill="#1a0202" stroke="#7f1d1d" stroke-width="5"/>
+      </svg>
+      <div id="horror-overlay-text" class="mt-3 text-red-500 font-black text-2xl tracking-[0.2em]">捕まえた</div>
+    </div>
+
+    <!-- コミカル即死スタンプ演出 -->
+    <div id="comic-overlay" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center p-6 pointer-events-none">
+      <div id="comic-stamp-text" class="animate-stamp border-8 border-red-600 bg-white text-red-600 px-7 py-3 rounded-2xl font-black text-4xl tracking-widest shadow-2xl">
+        悶絶死
+      </div>
+    </div>
+
+    <!-- ==================== 1. タイトル画面 ==================== -->
+    <section id="title-screen" class="absolute inset-0 z-30 bg-slate-950 text-white flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
+      <div class="flex justify-between items-center">
+        <span class="text-[11px] font-bold text-slate-400 tracking-wider">エンドレス暗闇一筆書き</span>
+        <button id="sound-toggle-title" class="tap-btn flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+          <span class="sound-icon">🔊</span>
+          <span class="sound-label">音 ON</span>
+        </button>
+      </div>
+
+      <div class="my-auto space-y-4 py-2">
+        <div class="text-center space-y-1.5">
+          <div class="inline-block px-3 py-0.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-300 text-[11px] font-black tracking-widest">
+            💡 記憶 × 一筆書き × エンドレスホラー 🛏️
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight text-white">
+            電気を消したら<br /><span class="text-red-500">3秒で布団に入れ</span>
+          </h1>
+          <p class="text-xs font-bold text-slate-400">
+            何夜連続で布団へ逃げ込めるか？
+          </p>
+        </div>
+
+        <!-- ハイスコア＆称号カード -->
+        <div class="bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 flex items-center justify-around shadow-inner">
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-slate-400">自己ベスト</div>
+            <div id="title-best-night" class="text-xl font-black text-emerald-400">第0夜</div>
+          </div>
+          <div class="w-px h-8 bg-slate-700"></div>
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-slate-400">現在の称号</div>
+            <div id="title-best-rank" class="text-xs font-black text-amber-300 mt-1">未挑戦</div>
+          </div>
+        </div>
+
+        <!-- ルール説明 -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-1.5 text-xs text-slate-200 leading-relaxed">
+          <div class="flex items-start gap-2">
+            <span class="text-amber-400 font-black">1.</span>
+            <p class="font-bold">明るい部屋で<span class="text-amber-300">障害物・変な壁・床の穴</span>を目に焼き付けろ！</p>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-400 font-black">2.</span>
+            <p class="font-bold">下の<span class="text-emerald-400">「💡 スイッチ」</span>を押した瞬間、真っ暗＆カウントダウン開始！</p>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-red-400 font-black">3.</span>
+            <p class="font-bold"><span class="text-red-400">指を離さず</span>一筆書きで布団へ！夜が進むほど<span class="text-purple-300">偽布団・ブラクラ</span>など地獄化！</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button id="start-btn" class="tap-btn w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-black text-lg tracking-wide shadow-lg shadow-red-950/60 cursor-pointer">
+            💡 第1夜を始める
+          </button>
+
+          <button id="open-dex-title-btn" class="tap-btn w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-400 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <span>🏆 死因称号コレクション</span>
+            <span id="title-dex-count" class="px-2 py-0.5 rounded-full bg-slate-950 text-xs text-slate-300">0 / 15</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-[10px] text-slate-500">
+        ※音あり推奨／ホラー・警告音・フラッシュ演出あり
+      </div>
+    </section>
+
+    <!-- ==================== 2. メインゲーム画面 ==================== -->
+    <section id="game-screen" class="hidden flex-1 flex flex-col h-full relative">
+
+      <!-- 上部ステータスバー -->
+      <header class="z-30 bg-slate-950/95 border-b border-white/10 px-3 py-2 flex items-center justify-between text-xs shrink-0">
+        <div class="flex items-center gap-2">
+          <button id="back-to-title-btn" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold cursor-pointer">‹</button>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="night-badge" class="font-black text-amber-400 text-sm leading-tight">第1夜</span>
+              <span id="best-inline" class="text-[10px] font-bold text-slate-400">(BEST: 0)</span>
+            </div>
+            <div id="phase-hint" class="text-[11px] font-bold text-emerald-300">部屋を覚えてスイッチを押せ！</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="text-right">
+            <div class="text-[9px] text-slate-400 font-bold">残り時間</div>
+            <div id="timer-text" class="font-black text-base tabular-nums text-emerald-400 leading-none">3.00s</div>
+          </div>
+          <button id="sound-toggle-game" class="tap-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm cursor-pointer">
+            <span class="sound-icon">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 残り時間バー -->
+      <div class="z-30 w-full h-1.5 bg-slate-900 shrink-0">
+        <div id="timer-bar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-none" style="width: 100%;"></div>
+      </div>
+
+      <!-- Canvas 部屋フィールド -->
+      <div id="canvas-wrapper" class="flex-1 relative overflow-hidden bg-[#1a140e]">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- クリア時リプレイ中の瞬間生還バッジ＆次へバナー（タップで即スキップ可能） -->
+        <div id="clear-banner" class="hidden absolute bottom-5 inset-x-4 z-30 pointer-events-none flex flex-col items-center gap-1.5">
+          <div id="clear-survive-badge" class="animate-badge-pop px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 border-2 border-white text-slate-950 font-black text-sm tracking-wide shadow-2xl">
+            🛏️ 無事就寝
+          </div>
+          <div class="px-4 py-1 rounded-full bg-emerald-700/95 border border-emerald-300/70 text-white font-bold text-[11px] tracking-wider shadow-lg">
+            ✨ SAFE! 次の夜へ…（タップで即進む）
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. リザルト（事故報告書＆称号＆広告）画面 ==================== -->
+    <section id="result-screen" class="hidden absolute inset-0 z-40 bg-slate-950 text-white flex flex-col justify-between p-4 overflow-y-auto no-scrollbar">
+      <div class="space-y-2.5 my-auto py-1">
+        <!-- 到達記録＆生還ランク vs 最期の称号（ギャップ表示） -->
+        <div class="text-center space-y-1.5">
+          <div class="flex items-center justify-center gap-1.5 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 font-black text-[11px]">
+              事故報告書
+            </span>
+            <span id="result-new-best" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[11px]">
+              🏆 自己ベスト更新！
+            </span>
+            <span id="result-new-death" class="hidden px-2.5 py-0.5 rounded-full bg-yellow-400 text-black font-black text-[11px]">
+              NEW 称号獲得！
+            </span>
+          </div>
+
+          <div class="flex items-center justify-center gap-2">
+            <span id="result-night-text" class="text-xl font-black text-white">第1夜で死亡</span>
+            <span class="text-slate-600">|</span>
+            <span class="text-[11px] text-slate-400 font-bold">生還ランク：</span>
+            <span id="result-rank-badge" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-black">暗闇の見習い</span>
+          </div>
+
+          <!-- 最期の称号（ハンコ風スタンプ演出対応） -->
+          <div class="pt-0.5 flex justify-center">
+            <div id="result-title-stamp" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-red-950/80 border-2 border-red-500 shadow-[0_0_20px_rgba(220,38,38,0.45)]">
+              <span class="text-[10px] font-bold text-red-300">最期の称号</span>
+              <span id="result-death-badge-name" class="font-serif-jp text-base sm:text-lg font-black text-amber-300 tracking-wider">【小指の破壊神】</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 死因詳細 ＋ 軌跡ミニリプレイ -->
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3 flex gap-3 items-center shadow-lg">
+          <!-- ミニ軌跡プレビューCanvas -->
+          <div class="w-24 h-32 rounded-xl overflow-hidden border border-slate-600 bg-black shrink-0 relative">
+            <canvas id="mini-replay-canvas" width="96" height="128" class="w-full h-full block"></canvas>
+            <button id="replay-mini-btn" class="tap-btn absolute bottom-1 inset-x-1 py-0.5 rounded bg-black/75 border border-white/25 text-[9px] font-black text-amber-300 cursor-pointer">
+              ▶ 軌跡リプレイ
+            </button>
+          </div>
+          <!-- 死因テキスト -->
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span id="result-death-no" class="text-[11px] font-black text-amber-400">称号 #01</span>
+              <span id="result-death-type" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">クソゲー</span>
+            </div>
+            <h2 id="result-death-title" class="text-sm font-black text-white leading-snug">
+              タンスの角に小指強打
+            </h2>
+            <p id="result-death-desc" class="text-[11px] text-slate-300 leading-relaxed">
+              解説テキスト
+            </p>
+          </div>
+        </div>
+
+        <!-- 300×250 レクタングル広告枠（画面表示時にiframe遅延読み込み） -->
+        <div id="result-ad-slot" style="margin: 10px auto; width: 300px; height: 250px;"></div>
+
+        <!-- 即リトライ＆Xシェア -->
+        <div class="space-y-2">
+          <button id="retry-btn" class="tap-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-black text-base shadow-lg cursor-pointer">
+            🔄 もう一度第1夜から挑戦
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="share-x-btn" class="tap-btn py-2.5 rounded-xl bg-white text-black font-black text-xs flex items-center justify-center gap-1 cursor-pointer">
+              <span>𝕏</span><span>称号をシェア</span>
+            </button>
+            <button id="open-dex-result-btn" class="tap-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 font-bold text-xs cursor-pointer">
+              🏆 称号コレクション
+            </button>
+          </div>
+        </div>
+
+        <!-- 過去作への回遊リンク -->
+        <div class="pt-2 border-t border-slate-800">
+          <div class="text-[10px] text-slate-400 font-bold text-center mb-1.5">👻 制作者の他の無料ゲームも遊ぶ</div>
+          <div id="result-past-games" class="flex flex-wrap justify-center gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 死因称号コレクションモーダル（全15種） ==================== -->
+    <div id="dex-modal" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-h-[84dvh] bg-slate-900 border border-slate-700 rounded-2xl flex flex-col overflow-hidden text-white shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+          <div>
+            <h3 class="font-black text-sm text-amber-400">🏆 死因称号コレクション（全15種）</h3>
+            <p id="modal-dex-progress" class="text-[11px] text-slate-400">獲得済み：0 / 15</p>
+          </div>
+          <button id="close-dex-btn" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">✕</button>
+        </div>
+        <div id="dex-list" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================
+     *  電気を消したら3秒で布団に入れ 〜暗闇一筆書きエンドレス〜
+     *  記憶×一筆書き / 軌跡リアルタイム再生 / 死因称号15種 / 瞬間生還バッジ
+     * ============================================================
+     */
+
+    // ▼ 忍者AdMax 300×250 レクタングル広告タグURL
+    const AD_TAG_URL = 'https://adm.shinobi.jp/s/c40d44d06290ebb2e6a19a58e2fc5a7c';
+
+    // ▼ 過去作への回遊リンク（公開済みのGitHub Pages URLへ差し替え）
+    const PAST_GAMES = [
+      { title: '☕ 限界ワンオペ', url: '#' },
+      { title: '📱 深夜3時の怪異LINE', url: '#' },
+      { title: '👁️ 異変LINE', url: '#' },
+      { title: '🔦 深夜管理室バイト', url: '#' }
+    ];
+
+    const STORAGE_DEATHS = 'light_off_endless_deaths_v1';
+    const STORAGE_BEST = 'light_off_endless_best_v1';
+
+    // --- 広告の遅延読み込み（iframe + srcdoc で <!-- admax --> を独立実行） ---
+    function loadAdInto(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      const iframe = document.createElement('iframe');
+      iframe.width = '300';
+      iframe.height = '250';
+      iframe.frameBorder = '0';
+      iframe.scrolling = 'no';
+      iframe.style.cssText = 'border:none;display:block;margin:0 auto;overflow:hidden;';
+      iframe.srcdoc =
+        '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+        '<style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;}</style>' +
+        '</head><body>' +
+        '<!-- admax -->' +
+        '<script src="' + AD_TAG_URL + '"><\/script>' +
+        '<!-- admax -->' +
+        '</body></html>';
+      container.appendChild(iframe);
+    }
+
+    function clearAdSlots() {
+      const el = document.getElementById('result-ad-slot');
+      if (el) el.innerHTML = '';
+    }
+
+    // --- トースト通知（alert代替） ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function renderPastGames() {
+      const html = PAST_GAMES.map(g => {
+        const ready = g.url && g.url !== '#';
+        const attrs = ready
+          ? `href="${g.url}" target="_blank" rel="noopener noreferrer"`
+          : `href="#" onclick="event.preventDefault(); showToast('PAST_GAMES にURLを設定すると遊べます！');"`;
+        return `<a ${attrs} class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-[11px] font-bold text-slate-200 hover:border-emerald-400 transition">${g.title}</a>`;
+      }).join('');
+      document.getElementById('result-past-games').innerHTML = html;
+    }
+
+    // --- 1. Web Audio API サウンドエンジン ---
+    const Sound = {
+      ctx: null,
+      enabled: true,
+      droneOsc: null,
+      droneGain: null,
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+
+      startDrone() {
+        if (!this.enabled || !this.ctx || this.droneOsc) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(48, this.ctx.currentTime);
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(120, this.ctx.currentTime);
+          g.gain.setValueAtTime(0.055, this.ctx.currentTime);
+          osc.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+          osc.start();
+          this.droneOsc = osc;
+          this.droneGain = g;
+        } catch (e) {}
+      },
+
+      stopDrone() {
+        if (this.droneOsc) {
+          try { this.droneOsc.stop(); } catch (e) {}
+          this.droneOsc = null;
+          this.droneGain = null;
+        }
+      },
+
+      // 初獲得称号スタンプの重厚な「ドン！」音
+      playStampSlam() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(140, now);
+        o.frequency.exponentialRampToValueAtTime(34, now + 0.24);
+        g.gain.setValueAtTime(0.65, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.3);
+      },
+
+      playSwitch() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'square';
+        o.frequency.setValueAtTime(1800, now);
+        o.frequency.exponentialRampToValueAtTime(240, now + 0.045);
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.055);
+      },
+
+      playHeartbeat() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(88, now);
+        o.frequency.exponentialRampToValueAtTime(28, now + 0.12);
+        g.gain.setValueAtTime(0.36, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.15);
+      },
+
+      playStep() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(210 + Math.random() * 80, now);
+        o.frequency.exponentialRampToValueAtTime(80, now + 0.035);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.045);
+      },
+
+      playErrorBeep() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'square';
+        o.frequency.setValueAtTime(880, now);
+        o.frequency.setValueAtTime(440, now + 0.06);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.15);
+      },
+
+      playCatMeow() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(750, now);
+        o.frequency.exponentialRampToValueAtTime(1450, now + 0.1);
+        o.frequency.exponentialRampToValueAtTime(620, now + 0.32);
+        g.gain.setValueAtTime(0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.36);
+      },
+
+      playFall() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(680, now);
+        o.frequency.exponentialRampToValueAtTime(110, now + 0.55);
+        g.gain.setValueAtTime(0.25, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.6);
+      },
+
+      playPhonePing() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [1046, 1568].forEach((f, i) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, now + i * 0.06);
+          g.gain.setValueAtTime(0.18, now + i * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.2);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.22);
+        });
+      },
+
+      playFutonClear() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // ボフッ
+        const len = Math.floor(this.ctx.sampleRate * 0.18);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.06));
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.setValueAtTime(320, now);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.65, now);
+        src.connect(lp); lp.connect(ng); ng.connect(this.ctx.destination);
+        src.start(now);
+
+        // 快感クリア音
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, now + 0.05 + i * 0.06);
+          g.gain.setValueAtTime(0.13, now + 0.05 + i * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.05 + i * 0.06 + 0.45);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now + 0.05 + i * 0.06); o.stop(now + 0.05 + i * 0.06 + 0.48);
+        });
+      },
+
+      playComicHit() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const hit = this.ctx.createOscillator();
+        const hg = this.ctx.createGain();
+        hit.type = 'triangle';
+        hit.frequency.setValueAtTime(160, now);
+        hit.frequency.exponentialRampToValueAtTime(42, now + 0.13);
+        hg.gain.setValueAtTime(0.55, now);
+        hg.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        hit.connect(hg); hg.connect(this.ctx.destination);
+        hit.start(now); hit.stop(now + 0.16);
+
+        const bell = this.ctx.createOscillator();
+        const bg = this.ctx.createGain();
+        bell.type = 'sine';
+        bell.frequency.setValueAtTime(1046.5, now + 0.15);
+        bg.gain.setValueAtTime(0.2, now + 0.15);
+        bg.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        bell.connect(bg); bg.connect(this.ctx.destination);
+        bell.start(now + 0.15); bell.stop(now + 0.95);
+      },
+    // --- 2. 全15種の死因＆通り名（死因称号）データ ---
+    const DEATHS = [
+      { id: 1, type: 'comic', icon: '🗄️', label: 'タンス', titleBadge: '小指の破壊神', callout: 'ここで小指強打！', stamp: '悶絶死', title: 'タンスの角に小指強打', desc: '暗闇の記憶が数ミリズレ、タンスの角に右足の小指が直撃。激痛に悶絶した。' },
+      { id: 2, type: 'comic', icon: '🔌', label: '充電線', titleBadge: 'コードに縛られし現代人', callout: 'ケーブルに絡まった！', stamp: '顔面強打', title: '充電ケーブルで顔面強打', desc: '床を這うスマホの充電ケーブルに足首をロックされ、畳へ顔面から突っ込んだ。' },
+      { id: 3, type: 'comic', icon: '🧱', label: 'レゴ', titleBadge: '足裏の絶叫マシーン', callout: 'レゴを踏み抜いた！', stamp: '絶叫悶絶', title: 'レゴブロックを踏破', desc: '素足でプラスチックの角を踏み抜き、声にならない絶叫を上げて崩れ落ちた。' },
+      { id: 4, type: 'comic', icon: '🐈', label: '飼い猫', titleBadge: '下僕の自覚が足りない者', callout: 'ズレた猫を踏んだ！', stamp: '猫パンチ', title: '飼い猫の尻尾を踏む', desc: '消灯後に移動した飼い猫の尻尾を踏んでしまい、ブチギレた猫の高速連打を浴びた。', catSound: true },
+      { id: 5, type: 'horror', icon: '🕳️', label: '床の穴', titleBadge: '間取りを忘れた住人', callout: 'ここで底なし穴へ転落！', stamp: '奈落へ転落', title: '床の穴に転落', desc: '部屋の中に突如空いていた不気味な大穴に気づかず、そのまま真っ逆さまに落ちた。', fallSound: true },
+      { id: 6, type: 'horror', icon: '📱', label: 'スマホ', titleBadge: '深夜のSNS中毒者', callout: '通知で居場所がバレた！', stamp: '通知バレ', title: 'スマホ通知で居場所バレ', desc: '床のスマホがピカッと光って周囲は見えたが、その光で怪異が猛加速して追いつかれた。' },
+      { id: 7, type: 'horror', icon: '🛏️', label: '偽布団', titleBadge: '怪異と添い寝せし者', callout: '先客のいる偽布団！', stamp: '引きずり', title: '先客のいる偽布団へダイブ', desc: '布団だと思って飛び込んだら、中に潜んでいた氷のように冷たい「先客」と添い寝する羽目になった。' },
+      { id: 8, type: 'horror', icon: '✋', label: '押し入れ', titleBadge: '押し入れの新しい住人', callout: '押し入れから掴まれた！', stamp: '引きずり', title: '押し入れの手に引きずり込まれる', desc: 'わずかに開いた押し入れの隙間から伸びた青白い手に掴まれ、暗闇の奥へ引きずり込まれた。' },
+      { id: 9, type: 'horror', icon: '👤', label: '黒い影', titleBadge: '暗闇に溶けし影', callout: '黒い影と正面衝突！', stamp: '影に接触', title: 'うろつく黒い影に接触', desc: '暗闇の中を左右に徘徊していた黒い影と正面衝突し、そのまま闇に飲み込まれた。' },
+      { id: 10, type: 'comic', icon: '🧱', label: '壁・柱', titleBadge: '暗闇の壁ドン職人', callout: 'ここで壁・柱に激突！', stamp: '壁激突', title: '壁や柱に顔面激突', desc: '暗闇で部屋の構造を忘れ、変な形の壁や柱に猛スピードで顔面から激突した。' },
+      { id: 11, type: 'horror', icon: '🖐️', label: '', titleBadge: '暗闇で立ち尽くす臆病者', callout: 'ここで指を離した！', stamp: '立ちすくみ', title: '途中で指を離してしまった', desc: '布団に着く前に指を離して立ち止まってしまい、すかさず背後から冷たい手が肩を掴んだ。' },
+      { id: 12, type: 'horror', icon: '⏱️', label: '', titleBadge: '暗闇の晩餐', callout: 'ここで時間切れ！', stamp: '時間切れ', title: '時間切れで背後から捕まる', desc: '制限時間内に布団へ辿り着けず、赤い目を光らせた『何か』の晩餐になってしまった。' },
+      { id: 13, type: 'horror', icon: '🦶', label: '', titleBadge: '足先を差し出せし者', callout: '布団の端で足がはみ出た！', stamp: '足首捕獲', title: '布団の端で足がはみ出る', desc: '布団には届いたが端っこすぎて足先が3cmはみ出てしまい、暗闇から伸びた手に足首を掴まれた。' },
+      { id: 14, type: 'comic', icon: '📚', label: '積み本', titleBadge: '一夜漬けの犠牲者', callout: '積み本で滑った！', stamp: '大転倒', title: '積み本で滑って転倒', desc: '床に積んでいた参考書の山を踏み、盛大にスッ転んで後頭部を強打した。' },
+      { id: 15, type: 'comic', icon: '🥫', label: '空き缶', titleBadge: '深夜の騒音メーカー', callout: '空き缶を蹴飛ばした！', stamp: '騒音バレ', title: '空き缶を蹴飛ばして転倒', desc: '飲みかけの空き缶を蹴り飛ばし、深夜の部屋に派手な金属音が響き渡って位置がバレた。' }
+    ];
+
+    // 到達夜数に応じたカッコいい「生還ランク」
+    function getRankTitle(reachedNight) {
+      if (reachedNight <= 2) return '暗闇の見習い';
+      if (reachedNight <= 4) return '深夜の帰宅者';
+      if (reachedNight <= 6) return '暗闇の疾走者';
+      if (reachedNight <= 9) return '暗闇の魔術師';
+      return '布団の支配者';
+    }
+    };
+
+    // --- 2. 全15種の死因データ ---
+    const DEATHS = [
+      { id: 1, type: 'comic', icon: '🗄️', label: 'タンス', callout: 'ここで小指強打！', stamp: '悶絶死', title: 'タンスの角に小指強打', desc: '暗闇の記憶が数ミリズレ、タンスの角に右足の小指が直撃。激痛に悶絶した。' },
+      { id: 2, type: 'comic', icon: '🔌', label: '充電線', callout: 'ケーブルに絡まった！', stamp: '顔面強打', title: '充電ケーブルで顔面強打', desc: '床を這うスマホの充電ケーブルに足首をロックされ、畳へ顔面から突っ込んだ。' },
+      { id: 3, type: 'comic', icon: '🧱', label: 'レゴ', callout: 'レゴを踏み抜いた！', stamp: '絶叫悶絶', title: 'レゴを踏んで悶絶', desc: '素足でプラスチックの角を踏み抜き、声にならない絶叫を上げて崩れ落ちた。' },
+      { id: 4, type: 'comic', icon: '🥫', label: '空き缶', callout: '空き缶で滑った！', stamp: '大転倒', title: '空き缶を蹴り飛ばし大転倒', desc: '飲みかけの空き缶を蹴り飛ばし、床に広がった液体で盛大にスッ転んだ。' },
+      { id: 5, type: 'comic', icon: '🧦', label: '靴下', callout: '靴下でツルッ！', stamp: '後頭部強打', title: '脱ぎっぱなしの靴下で滑倒', desc: '昨日脱ぎ捨てた靴下を踏み、漫画のように足が空を切って後頭部を強打した。' },
+      { id: 6, type: 'horror', icon: '🕳️', label: '床の穴', callout: 'ここで底なし穴へ転落！', stamp: '奈落へ転落', title: '床の底なし穴へ転落', desc: '部屋の中に突如空いていた不気味な大穴に気づかず、そのまま真っ逆さまに落ちた。', fallSound: true },
+      { id: 7, type: 'comic', icon: '🧱', label: '壁', callout: 'ここで壁に激突！', stamp: '壁激突', title: '変な形の壁・柱に激突', desc: '暗闇で部屋の構造を忘れ、仕切り壁や柱に猛スピードで顔面から激突した。' },
+      { id: 8, type: 'comic', icon: '🐈', label: '飼い猫', callout: 'ズレた猫を踏んだ！', stamp: '猫パンチ', title: '飼い猫の逆襲', desc: '消灯後に移動した飼い猫の尻尾を踏んでしまい、ブチギレた猫の高速連打を浴びた。', catSound: true },
+      { id: 9, type: 'horror', icon: '🖐️', label: '', callout: 'ここで指を離した！', stamp: '立ちすくみ', title: '暗闇で指を離して立ちすくむ', desc: '布団に着く前に指を離して立ち止まってしまい、すかさず背後から肩を掴まれた。' },
+      { id: 10, type: 'horror', icon: '👤', label: 'うろつく影', callout: '影と正面衝突！', stamp: '影に接触', title: 'うろつく黒い影に接触', desc: '暗闇の中を左右に徘徊していた黒い影と正面衝突し、そのまま闇に飲み込まれた。' },
+      { id: 11, type: 'horror', icon: '🛏️', label: '偽布団', callout: '先客のいる偽布団！', stamp: '引きずり', title: '偽布団の先客に引きずり込まれる', desc: '布団だと思って飛び込んだら、中に潜んでいた氷のように冷たい「先客」に引きずり込まれた。' },
+      { id: 12, type: 'horror', icon: '⏱️', label: '', callout: 'ここで時間切れ！', stamp: '時間切れ', title: '時間切れで背後から捕まる', desc: '制限時間内に布団へ辿り着けず、赤い目を光らせた『何か』に背後から捕まった。' },
+      { id: 13, type: 'horror', icon: '📱', label: 'スマホ', callout: '通知で怪異が加速！', stamp: '通知バレ', title: 'スマホ通知で怪異にバレる', desc: '床のスマホがピカッと光って周囲は見えたが、その光で怪異が猛加速して追いつかれた。' },
+      { id: 14, type: 'horror', icon: '💻', label: '', callout: 'ブラクラに気を取られた！', stamp: '精神崩壊', title: 'ブラクラに気を取られ激突', desc: '次々に出現する不気味な警告ウィンドウに視界と集中力を奪われ、暗闇で命を落とした。' },
+      { id: 15, type: 'comic', icon: '🚪', label: '', callout: '部屋の端へ突っ込んだ！', stamp: '場外激突', title: '暗闇で方向感覚を失い激突', desc: '焦りすぎて部屋の隅っこへ全力で突っ込んでしまい、鼻を強打して気絶した。' }
+    ];
+
+    // 到達夜数に応じた称号
+    function getRankTitle(clearedNights) {
+      if (clearedNights <= 0) return '暗闇の初心者';
+      if (clearedNights <= 2) return '暗闇の初心者';
+      if (clearedNights <= 4) return '小指ブレイカー';
+      if (clearedNights <= 6) return '深夜の韋駄天';
+      if (clearedNights <= 9) return '暗闇の魔術師';
+      return '布団の支配者（人外）';
+    }
+
+    // --- 3. ストレージ ---
+    function getDiscovered() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_DEATHS) || '[]'); }
+      catch (e) { return []; }
+    }
+    function markDiscovered(id) {
+      const list = getDiscovered();
+      const isNew = !list.includes(id);
+      if (isNew) {
+        list.push(id);
+        try { localStorage.setItem(STORAGE_DEATHS, JSON.stringify(list)); } catch (e) {}
+      }
+      return { isNew, count: list.length };
+    }
+    function getBestNight() {
+      try { return parseInt(localStorage.getItem(STORAGE_BEST) || '0', 10) || 0; }
+      catch (e) { return 0; }
+    }
+    function saveBestNight(n) {
+      const prev = getBestNight();
+      if (n > prev) {
+        try { localStorage.setItem(STORAGE_BEST, String(n)); } catch (e) {}
+        return true;
+      }
+      return false;
+    }
+
+    // --- 4. DOM参照 ---
+    const els = {
+      frame: document.getElementById('phone-frame'),
+      blacraLayer: document.getElementById('blacra-layer'),
+      horrorOverlay: document.getElementById('horror-overlay'),
+      horrorOverlayText: document.getElementById('horror-overlay-text'),
+      comicOverlay: document.getElementById('comic-overlay'),
+      comicStampText: document.getElementById('comic-stamp-text'),
+      titleScreen: document.getElementById('title-screen'),
+      gameScreen: document.getElementById('game-screen'),
+      resultScreen: document.getElementById('result-screen'),
+      titleBestNight: document.getElementById('title-best-night'),
+      titleBestRank: document.getElementById('title-best-rank'),
+      titleDexCount: document.getElementById('title-dex-count'),
+      nightBadge: document.getElementById('night-badge'),
+      bestInline: document.getElementById('best-inline'),
+      phaseHint: document.getElementById('phase-hint'),
+      timerText: document.getElementById('timer-text'),
+      timerBar: document.getElementById('timer-bar'),
+      canvasWrapper: document.getElementById('canvas-wrapper'),
+      canvas: document.getElementById('game-canvas'),
+      clearBanner: document.getElementById('clear-banner'),
+      clearSurviveBadge: document.getElementById('clear-survive-badge'),
+      resultNewBest: document.getElementById('result-new-best'),
+      resultNewDeath: document.getElementById('result-new-death'),
+      resultNightText: document.getElementById('result-night-text'),
+      resultRankBadge: document.getElementById('result-rank-badge'),
+      resultTitleStamp: document.getElementById('result-title-stamp'),
+      resultDeathBadgeName: document.getElementById('result-death-badge-name'),
+      miniReplayCanvas: document.getElementById('mini-replay-canvas'),
+      resultDeathNo: document.getElementById('result-death-no'),
+      resultDeathType: document.getElementById('result-death-type'),
+      resultDeathTitle: document.getElementById('result-death-title'),
+      resultDeathDesc: document.getElementById('result-death-desc'),
+      dexModal: document.getElementById('dex-modal'),
+      modalDexProgress: document.getElementById('modal-dex-progress'),
+      dexList: document.getElementById('dex-list')
+    };
+
+    const ctx = els.canvas.getContext('2d');
+    const miniCtx = els.miniReplayCanvas.getContext('2d');
+    let W = 360;
+    let H = 560;
+    let dpr = 1;
+
+    function resizeCanvas() {
+      const rect = els.canvasWrapper.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = rect.width;
+      H = rect.height;
+      els.canvas.width = Math.round(W * dpr);
+      els.canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawScene();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // --- 5. ゲーム状態 ---
+    let state = {
+      night: 1,
+      phase: 'title', // 'title' | 'memory' | 'dark_drag' | 'replay_clear' | 'replay_death' | 'result'
+      timeLimit: 3.0,
+      timeLeft: 3.0,
+      speedMultiplier: 1.0, // スマホ通知で上昇
+      roomShape: 'normal',  // 'normal' | 'l_shape' | 'pillar' | 'corridor'
+      walls: [],            // { x, y, w, h } 正規化座標 (0..1)
+      holes: [],            // { x, y, r } 正規化座標
+      startBtn: { x: 0.5, y: 0.87, r: 0.095 },
+      futon: { x: 0.5, y: 0.11, w: 0.32, h: 0.095 },
+      fakeFuton: null,
+      phoneItem: null,      // { x, y, r, triggered }
+      obstacles: [],        // { x, y, r, deathId, moving?, vx?, minX?, maxX?, catShift? }
+      pointer: { x: 0, y: 0, active: false, id: null },
+      fullPath: [],         // 軌跡リプレイ用に全座標を保存 { x, y }
+      chaser: { x: 0, y: 0 },
+      flashAlpha: 0,
+      flickerDark: 0,       // 夜8以降の消灯前チカつき
+      blacraActive: false,
+      minObsMargin: 999,    // 障害物との最小かすめ距離（紙一重の回避判定用）
+      // リプレイ用
+      replayProgress: 0,
+      replayDeath: null,
+      replayHitPos: null,
+      lastTick: 0,
+      lastHeart: 0,
+      lastStepDist: 0
+    };
+
+    let rafId = null;
+    let miniRafId = null;
+    let timers = [];
+
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms);
+      timers.push(id);
+      return id;
+    }
+    function clearTimers() {
+      timers.forEach(id => clearTimeout(id));
+      timers = [];
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (miniRafId) { cancelAnimationFrame(miniRafId); miniRafId = null; }
+      els.blacraLayer.innerHTML = '';
+    }
+
+    // --- 6. レベル（夜）に応じた部屋・ギミック自動生成（必ず通れる通路幅を確保） ---
+    function buildNightStage(night) {
+      // 制限時間：3.2秒から始まり徐々にタイト化（最低2.4秒）
+      state.timeLimit = Math.max(2.4, 3.2 - (night - 1) * 0.1);
+      state.timeLeft = state.timeLimit;
+      state.speedMultiplier = 1.0;
+      state.minObsMargin = 999;
+      state.walls = [];
+      state.holes = [];
+      state.obstacles = [];
+      state.fakeFuton = null;
+      state.phoneItem = null;
+      state.blacraActive = false;
+      state.startBtn = { x: 0.5, y: 0.87, r: 0.095 };
+
+      // 部屋形状の決定（夜3〜で変な形の部屋が登場）
+      const shapes = night < 3 ? ['normal'] : ['normal', 'l_shape', 'pillar', 'corridor'];
+      const shape = shapes[(night - 1) % shapes.length];
+      state.roomShape = shape;
+
+      // 部屋ごとの壁＆布団配置（必ず広い通路を確保）
+      if (shape === 'l_shape') {
+        const rightCut = Math.random() < 0.5;
+        state.walls.push(rightCut
+          ? { x: 0.56, y: 0.36, w: 0.44, h: 0.30 }
+          : { x: 0.00, y: 0.36, w: 0.44, h: 0.30 }
+        );
+        state.futon = { x: rightCut ? 0.72 : 0.28, y: 0.11, w: 0.30, h: 0.095 };
+      } else if (shape === 'pillar') {
+        state.walls.push({ x: 0.36, y: 0.40, w: 0.28, h: 0.22 });
+        state.futon = { x: 0.5, y: 0.11, w: 0.32, h: 0.095 };
+      } else if (shape === 'corridor') {
+        state.walls.push({ x: 0.00, y: 0.24, w: 0.20, h: 0.50 });
+        state.walls.push({ x: 0.80, y: 0.24, w: 0.20, h: 0.50 });
+        state.futon = { x: 0.5, y: 0.11, w: 0.34, h: 0.095 };
+      } else {
+        const fx = night === 1 ? 0.5 : (0.28 + Math.random() * 0.44);
+        state.futon = { x: fx, y: 0.11, w: 0.32, h: 0.095 };
+      }
+
+      // 夜5〜：先客のいる偽布団（65%の確率で登場）
+      if (night >= 5 && shape !== 'corridor' && Math.random() < 0.7) {
+        const leftReal = Math.random() < 0.5;
+        state.futon = { x: leftReal ? 0.25 : 0.75, y: 0.11, w: 0.28, h: 0.095 };
+        state.fakeFuton = { x: leftReal ? 0.75 : 0.25, y: 0.11, w: 0.28, h: 0.095 };
+      }
+
+      // 夜3〜：床に空いた不気味な穴（奈落）
+      if (night >= 3) {
+        const holeCount = night >= 7 ? 2 : 1;
+        for (let i = 0; i < holeCount; i++) {
+          const hx = shape === 'corridor' ? (0.35 + Math.random() * 0.30) : (0.22 + Math.random() * 0.56);
+          const hy = 0.28 + i * 0.26 + Math.random() * 0.12;
+          if (!isInsideAnyWall(hx, hy, 0.09)) {
+            state.holes.push({ x: hx, y: hy, r: 0.068 });
+          }
+        }
+      }
+
+      // 夜5〜：スマホ通知アイテム（通ると明るくなるが怪異が急加速）
+      if (night >= 5 && Math.random() < 0.65) {
+        const px = 0.32 + Math.random() * 0.36;
+        const py = 0.58 + Math.random() * 0.12;
+        if (!isInsideAnyWall(px, py, 0.08)) {
+          state.phoneItem = { x: px, y: py, r: 0.065, triggered: false };
+        }
+      }
+
+      // 障害物生成（壁や穴と被らない安全位置に配置）
+      // 夜1〜2：タンス(1), 充電線(2), レゴ(3), 押し入れの手(8), 積み本(14), 空き缶(15)
+      const basePool = night === 1 ? [1, 2, 3, 14, 15] : [1, 2, 3, 8, 14, 15];
+      const obsCount = Math.min(6, 2 + Math.floor(night * 0.6));
+      let attempts = 0;
+      while (state.obstacles.length < obsCount && attempts < 60) {
+        attempts++;
+        const ox = shape === 'corridor' ? (0.30 + Math.random() * 0.40) : (0.16 + Math.random() * 0.68);
+        const oy = 0.26 + Math.random() * 0.46;
+        if (isInsideAnyWall(ox, oy, 0.10)) continue;
+        if (state.holes.some(h => Math.hypot(ox - h.x, oy - h.y) < 0.16)) continue;
+        if (state.obstacles.some(o => Math.hypot(ox - o.x, oy - o.y) < 0.17)) continue;
+        const deathId = basePool[Math.floor(Math.random() * basePool.length)];
+        state.obstacles.push({ x: ox, y: oy, r: 0.068, deathId });
+      }
+
+      // 夜4〜：動く飼い猫(4)（消灯後にズレる）＆うろつく黒い影(9)
+      if (night >= 4) {
+        const cx = 0.26 + Math.random() * 0.48;
+        const cy = 0.64;
+        if (!isInsideAnyWall(cx, cy, 0.09)) {
+          state.obstacles.push({ x: cx, y: cy, r: 0.068, deathId: 4, catShift: true });
+        }
+        const sy = 0.30;
+        if (!isInsideAnyWall(0.5, sy, 0.08)) {
+          const speed = Math.min(0.45, 0.22 + (night - 4) * 0.04);
+          state.obstacles.push({
+            x: 0.5, y: sy, r: 0.065, deathId: 9,
+            moving: true, vx: (Math.random() < 0.5 ? 1 : -1) * speed,
+            minX: shape === 'corridor' ? 0.28 : 0.16,
+            maxX: shape === 'corridor' ? 0.72 : 0.84
+          });
+        }
+      }
+    }
+
+    function isInsideAnyWall(nx, ny, pad) {
+      return state.walls.some(w =>
+        nx >= w.x - pad && nx <= w.x + w.w + pad &&
+        ny >= w.y - pad && ny <= w.y + w.h + pad
+      );
+    }
+
+    // --- 7. ゲーム開始・各夜セットアップ ---
+    function startNewRun() {
+      Sound.init();
+      clearTimers();
+      clearAdSlots();
+      state.night = 1;
+
+      els.titleScreen.classList.add('hidden');
+      els.resultScreen.classList.add('hidden');
+      els.gameScreen.classList.remove('hidden');
+
+      resizeCanvas();
+      setupNight(1);
+    }
+
+    function setupNight(nightNum) {
+      clearTimers();
+      state.night = nightNum;
+      state.phase = 'memory';
+      state.pointer.active = false;
+      state.fullPath = [];
+      state.flashAlpha = 0;
+      state.flickerDark = 0;
+      els.clearBanner.classList.add('hidden');
+
+      buildNightStage(nightNum);
+
+      const best = getBestNight();
+      els.nightBadge.textContent = `第${nightNum}夜`;
+      els.bestInline.textContent = `(BEST: ${best})`;
+
+      let hint = '部屋を覚えて下のスイッチを押せ！';
+      if (nightNum === 3) hint = '⚠️ 変な壁と床の穴に注意！';
+      else if (nightNum === 4) hint = '⚠️ 猫が動く＆影がうろつく！';
+      else if (nightNum === 5) hint = '⚠️ 偽布団（先客あり）を見抜け！';
+      else if (nightNum >= 6) hint = '⚠️ 警告ポップアップ妨害発生中！';
+      els.phaseHint.textContent = hint;
+      els.phaseHint.className = 'text-[11px] font-bold text-amber-300';
+
+      els.timerText.textContent = `${state.timeLimit.toFixed(2)}s`;
+      els.timerText.className = 'font-black text-base tabular-nums text-emerald-400 leading-none';
+      els.timerBar.style.width = '100%';
+
+      // 夜8〜：消灯前に蛍光灯が一瞬チカつく演出
+      if (nightNum >= 8) {
+        schedule(() => {
+          if (state.phase === 'memory') {
+            state.flickerDark = 0.85;
+            drawScene();
+            schedule(() => { state.flickerDark = 0; drawScene(); }, 110);
+          }
+        }, 650);
+      }
+
+      drawScene();
+    }
+
+    // --- 8. ブラクラ風ホラーポップアップ出現（夜6〜） ---
+    function spawnBlacraPopups() {
+      const msgs = [
+        { title: '⚠️ 後ろにいるよ.exe', body: '逃ガサナイ 逃ガサナイ 逃ガサナイ' },
+        { title: 'SYSTEM ERROR', body: '足元ニ気ヲツケテ。見ツケタ。' },
+        { title: '警告：接近中', body: '布団マデ間ニ合ワナイヨ？' },
+        { title: 'CRITICAL_ERROR', body: '振リ向イテハ イケマセン' }
+      ];
+      const count = Math.min(4, 2 + Math.floor((state.night - 6) / 2));
+      for (let i = 0; i < count; i++) {
+        schedule(() => {
+          if (state.phase !== 'dark_drag') return;
+          state.blacraActive = true;
+          Sound.playErrorBeep();
+          const m = msgs[Math.floor(Math.random() * msgs.length)];
+          const div = document.createElement('div');
+          div.className = 'retro-popup';
+          const left = 6 + Math.random() * 42;
+          const top = 16 + Math.random() * 52;
+          div.style.left = `${left}%`;
+          div.style.top = `${top}%`;
+          div.style.width = '185px';
+          div.innerHTML = `
+            <div class="retro-titlebar">
+              <span>${m.title}</span>
+              <span>✕</span>
+            </div>
+            <div class="p-2 text-[11px] font-black text-red-900 leading-tight bg-[#d4d0c8]">
+              ${m.body}
+            </div>`;
+          els.blacraLayer.appendChild(div);
+        }, 380 + i * 420);
+      }
+    }
+
+    // --- 9. Pointer Events（スマホ＆PC完全統一操作） ---
+    function getPointerPos(e) {
+      const rect = els.canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    els.canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      // クリアリプレイ中にタップしたら即次の夜へ
+      if (state.phase === 'replay_clear') {
+        setupNight(state.night + 1);
+        return;
+      }
+      if (state.phase !== 'memory') return;
+
+      const pos = getPointerPos(e);
+      const sx = state.startBtn.x * W;
+      const sy = state.startBtn.y * H;
+      const sr = state.startBtn.r * Math.min(W, H) * 1.4;
+
+      if (Math.hypot(pos.x - sx, pos.y - sy) <= sr) {
+        try { els.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        Sound.init();
+        Sound.playSwitch();
+        Sound.startDrone();
+
+        state.phase = 'dark_drag';
+        state.pointer = { x: pos.x, y: pos.y, active: true, id: e.pointerId };
+        state.chaser = { x: sx, y: H + 30 };
+        state.fullPath = [{ x: pos.x / W, y: pos.y / H }];
+        state.minObsMargin = 999;
+        state.lastTick = performance.now();
+        state.lastHeart = 0;
+        state.lastStepDist = 0;
+
+        els.phaseHint.textContent = '指を離すな！布団へ駆け込め！';
+        els.phaseHint.className = 'text-[11px] font-black text-red-400 animate-pulse';
+
+        // 夜4〜：消灯直後に飼い猫が「ニャー」と鳴いて少しズレる！
+        const cat = state.obstacles.find(o => o.catShift);
+        if (cat) {
+          schedule(() => {
+            if (state.phase !== 'dark_drag') return;
+            Sound.playCatMeow();
+            const shift = (Math.random() < 0.5 ? -1 : 1) * 0.085;
+            const nx = Math.max(0.15, Math.min(0.85, cat.x + shift));
+            if (!isInsideAnyWall(nx, cat.y, 0.07)) cat.x = nx;
+          }, 260);
+        }
+
+        // 夜6〜：ブラクラ風ホラーポップアップ発動
+        if (state.night >= 6) {
+          spawnBlacraPopups();
+        }
+
+        Sound.playHeartbeat();
+        rafId = requestAnimationFrame(gameLoop);
+      }
+    });
+
+    els.canvas.addEventListener('pointermove', (e) => {
+      if (state.phase !== 'dark_drag' || !state.pointer.active) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      const dist = Math.hypot(pos.x - state.pointer.x, pos.y - state.pointer.y);
+      state.pointer.x = pos.x;
+      state.pointer.y = pos.y;
+
+      // 軌跡を滑らかに記録
+      if (dist > 3) {
+        state.fullPath.push({ x: pos.x / W, y: pos.y / H });
+      }
+
+      state.lastStepDist += dist;
+      if (state.lastStepDist > 26) {
+        Sound.playStep();
+        state.lastStepDist = 0;
+      }
+
+      checkCollisionsAndGoal();
+    });
+
+    function onPointerEnd(e) {
+      if (state.phase !== 'dark_drag') return;
+      e.preventDefault();
+      state.pointer.active = false;
+      triggerDeath(11, state.pointer.x / W, state.pointer.y / H); // 途中で指を離す
+    }
+
+    els.canvas.addEventListener('pointerup', onPointerEnd);
+    els.canvas.addEventListener('pointercancel', onPointerEnd);
+
+    // --- 10. メインループ ---
+    function gameLoop(now) {
+      if (state.phase !== 'dark_drag') return;
+      const dt = Math.min((now - state.lastTick) / 1000, 0.05);
+      state.lastTick = now;
+
+      state.timeLeft -= dt * state.speedMultiplier;
+
+      // 動く影の更新
+      for (const o of state.obstacles) {
+        if (o.moving) {
+          o.x += o.vx * dt;
+          if (o.x < o.minX) { o.x = o.minX; o.vx = Math.abs(o.vx); }
+          if (o.x > o.maxX) { o.x = o.maxX; o.vx = -Math.abs(o.vx); }
+        }
+      }
+
+      // 背後から追う赤い目
+      const chaseRate = 3.4 * state.speedMultiplier;
+      state.chaser.x += (state.pointer.x - state.chaser.x) * Math.min(1, dt * chaseRate);
+      state.chaser.y += (state.pointer.y + 40 - state.chaser.y) * Math.min(1, dt * chaseRate);
+
+      if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.4);
+
+      const heartMs = Math.max(180, 500 * (state.timeLeft / state.timeLimit));
+      if (now - state.lastHeart >= heartMs) {
+        Sound.playHeartbeat();
+        state.lastHeart = now;
+      }
+
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        updateTimerUI();
+        // スマホ通知で加速して時間切れになった場合は死因6、通常は死因12
+        const dId = (state.phoneItem && state.phoneItem.triggered) ? 6 : 12;
+        triggerDeath(dId, state.pointer.x / W, state.pointer.y / H);
+        return;
+      }
+
+      updateTimerUI();
+      if (checkCollisionsAndGoal()) return;
+
+      drawScene();
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (state.timeLeft / state.timeLimit) * 100);
+      els.timerText.textContent = `${Math.max(0, state.timeLeft).toFixed(2)}s`;
+      els.timerBar.style.width = `${pct}%`;
+      if (pct < 35) els.timerText.className = 'font-black text-base tabular-nums text-red-500 leading-none';
+      else if (pct < 65) els.timerText.className = 'font-black text-base tabular-nums text-amber-400 leading-none';
+    }
+
+    function checkCollisionsAndGoal() {
+      const px = state.pointer.x;
+      const py = state.pointer.y;
+      const nx = px / W;
+      const ny = py / H;
+      const minDim = Math.min(W, H);
+
+      // 1) 外周壁激突
+      if (px < 7 || px > W - 7 || py < 7 || py > H - 7) {
+        triggerDeath(10, nx, ny);
+        return true;
+      }
+
+      // 2) 本物の布団（ゴール）
+      const fx = state.futon.x * W;
+      const fy = state.futon.y * H;
+      const fw = state.futon.w * W;
+      const fh = state.futon.h * H;
+      if (px >= fx - fw / 2 && px <= fx + fw / 2 && py >= fy - fh / 2 && py <= fy + fh / 2) {
+        // 夜3以降、布団の極端な端っこ（端12%以内）すぎると低確率で足先がはみ出て掴まれる（死因13）
+        const edgeX = Math.abs(px - fx) / (fw / 2);
+        if (state.night >= 3 && edgeX > 0.88 && Math.random() < 0.35) {
+          triggerDeath(13, nx, ny);
+          return true;
+        }
+        handleNightClear();
+        return true;
+      }
+
+      // 3) 偽布団（先客あり）
+      if (state.fakeFuton) {
+        const kx = state.fakeFuton.x * W;
+        const ky = state.fakeFuton.y * H;
+        const kw = state.fakeFuton.w * W;
+        const kh = state.fakeFuton.h * H;
+        if (px >= kx - kw / 2 && px <= kx + kw / 2 && py >= ky - kh / 2 && py <= ky + kh / 2) {
+          triggerDeath(7, nx, ny);
+          return true;
+        }
+      }
+
+      // 4) 変な形の壁・柱
+      for (const w of state.walls) {
+        if (nx >= w.x && nx <= w.x + w.w && ny >= w.y && ny <= w.y + w.h) {
+          triggerDeath(10, nx, ny);
+          return true;
+        }
+      }
+
+      // 5) 床の穴（奈落）
+      for (const h of state.holes) {
+        if (Math.hypot(px - h.x * W, py - h.y * H) <= h.r * minDim * 0.82) {
+          triggerDeath(5, nx, ny);
+          return true;
+        }
+      }
+
+      // 6) スマホ通知（通ると一瞬明るくなるが怪異が急加速！）
+      if (state.phoneItem && !state.phoneItem.triggered) {
+        const ph = state.phoneItem;
+        if (Math.hypot(px - ph.x * W, py - ph.y * H) <= ph.r * minDim * 1.1) {
+          ph.triggered = true;
+          state.flashAlpha = 0.72;
+          state.speedMultiplier = 1.65;
+          Sound.playPhonePing();
+          showToast('📱 通知が光った！怪異が急加速！');
+        }
+      }
+
+      // 7) 障害物・猫・うろつく影（最小かすめ距離も記録）
+      for (const o of state.obstacles) {
+        const d = Math.hypot(px - o.x * W, py - o.y * H);
+        const hitR = o.r * minDim * 0.78;
+        const margin = d - hitR;
+        if (margin < state.minObsMargin) state.minObsMargin = margin;
+        if (d <= hitR) {
+          triggerDeath(o.deathId, nx, ny);
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    // --- 11. クリア時＆死亡時の「電気点灯＋軌跡リアルタイム再生」 ---
+    function getSurviveBadge() {
+      if (state.timeLeft <= 0.4) return '⚡ ギリギリ生還（命知らず）';
+      if (state.timeLeft >= 1.6) return '🚀 音速の就寝';
+      if (state.minObsMargin < 14) return '✨ 紙一重の回避';
+      if (state.night >= 4) return '🌙 暗闇の魔術師';
+      return '🛏️ 無事就寝';
+    }
+
+    function handleNightClear() {
+      state.phase = 'replay_clear';
+      state.pointer.active = false;
+      clearTimers();
+      Sound.stopDrone();
+      Sound.playFutonClear();
+      saveBestNight(state.night);
+
+      els.clearSurviveBadge.textContent = getSurviveBadge();
+      els.clearSurviveBadge.classList.remove('animate-badge-pop');
+      void els.clearSurviveBadge.offsetWidth;
+      els.clearSurviveBadge.classList.add('animate-badge-pop');
+      els.clearBanner.classList.remove('hidden');
+
+      els.phaseHint.textContent = `第${state.night}夜 クリア！`;
+      els.phaseHint.className = 'text-[11px] font-black text-emerald-400';
+
+      // 軌跡を0.9秒かけてリアルタイム再生
+      state.replayProgress = 0;
+      const startTime = performance.now();
+      const duration = 900;
+
+      function replayLoop(now) {
+        if (state.phase !== 'replay_clear') return;
+        state.replayProgress = Math.min(1, (now - startTime) / duration);
+        drawScene();
+        if (state.replayProgress < 1) {
+          rafId = requestAnimationFrame(replayLoop);
+        } else {
+          schedule(() => {
+            if (state.phase === 'replay_clear') setupNight(state.night + 1);
+          }, 600);
+        }
+      }
+      rafId = requestAnimationFrame(replayLoop);
+    }
+
+    function triggerDeath(deathId, hitNx, hitNy) {
+      if (state.phase === 'replay_death' || state.phase === 'result') return;
+      state.phase = 'replay_death';
+      state.pointer.active = false;
+      clearTimers();
+      Sound.stopDrone();
+        els.horrorOverlay.classList.add('hidden');
+        els.comicOverlay.classList.add('hidden');
+        els.frame.classList.remove('animate-hard-shake');
+
+        els.phaseHint.textContent = `💥 ${death.callout}`;
+        els.phaseHint.className = 'text-[11px] font-black text-red-400';
+
+        state.replayProgress = 0;
+        const startTime = performance.now();
+        const duration = 650;
+
+        function deathReplayLoop(now) {
+          if (state.phase !== 'replay_death') return;
+          state.replayProgress = Math.min(1, (now - startTime) / duration);
+          drawScene();
+          if (state.replayProgress < 1) {
+            rafId = requestAnimationFrame(deathReplayLoop);
+          } else {
+            schedule(() => showResultScreen(death), 650);
+          }
+        }
+        rafId = requestAnimationFrame(deathReplayLoop);
+      }, death.type === 'horror' ? 750 : 520);
+    }
+
+    // --- 12. 部屋・障害物・軌跡の共通描画関数（メイン＆ミニCanvas兼用） ---
+    function drawRoomToContext(c, width, height, isLit, replayProg, isClearReplay, isDeathReplay) {
+      c.clearRect(0, 0, width, height);
+      const minDim = Math.min(width, height);
+
+      // 1) 床（明るい畳 or 真っ暗）
+      if (isLit) {
+        const grad = c.createRadialGradient(width * 0.5, height * 0.45, 10, width * 0.5, height * 0.45, height * 0.78);
+        grad.addColorStop(0, '#cca96e');
+        grad.addColorStop(1, '#7a5c32');
+        c.fillStyle = grad;
+        c.fillRect(0, 0, width, height);
+
+        c.strokeStyle = 'rgba(40, 30, 18, 0.4)';
+        c.lineWidth = Math.max(1.5, width * 0.008);
+        c.strokeRect(4, 4, width - 8, height - 8);
+        c.beginPath();
+        c.moveTo(width * 0.5, 4); c.lineTo(width * 0.5, height - 4);
+        c.moveTo(4, height * 0.35); c.lineTo(width - 4, height * 0.35);
+        c.moveTo(4, height * 0.68); c.lineTo(width - 4, height * 0.68);
+        c.stroke();
+      } else {
+        c.fillStyle = '#030408';
+        c.fillRect(0, 0, width, height);
+      }
+
+      // 2) 変な形の壁・柱
+      if (isLit || state.flashAlpha > 0.05) {
+        c.save();
+        c.globalAlpha = isLit ? 1 : state.flashAlpha;
+        for (const w of state.walls) {
+          c.fillStyle = '#292524';
+          c.strokeStyle = '#57534e';
+          c.lineWidth = 2;
+          c.fillRect(w.x * width, w.y * height, w.w * width, w.h * height);
+          c.strokeRect(w.x * width, w.y * height, w.w * width, w.h * height);
+        }
+        c.restore();
+      }
+
+      // 3) 床の穴（奈落）
+      if (isLit || state.flashAlpha > 0.05) {
+        c.save();
+        c.globalAlpha = isLit ? 1 : state.flashAlpha;
+        for (const h of state.holes) {
+          const hx = h.x * width;
+          const hy = h.y * height;
+          const hr = h.r * minDim;
+          const hg = c.createRadialGradient(hx, hy, hr * 0.2, hx, hy, hr);
+          hg.addColorStop(0, '#000000');
+          hg.addColorStop(0.75, '#09090b');
+          hg.addColorStop(1, '#451a03');
+          c.fillStyle = hg;
+          c.beginPath(); c.arc(hx, hy, hr, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#78350f'; c.lineWidth = 2; c.stroke();
+          if (width > 150) {
+            c.fillStyle = '#fca5a5';
+            c.font = '900 9px "Noto Sans JP"';
+            c.textAlign = 'center';
+            c.fillText('穴', hx, hy + 3);
+          }
+        }
+        c.restore();
+      }
+
+      // 4) 本物の布団（ゴール）
+      const fx = state.futon.x * width;
+      const fy = state.futon.y * height;
+      const fw = state.futon.w * width;
+      const fh = state.futon.h * height;
+      c.save();
+      if (isLit) {
+        c.fillStyle = '#bae6fd';
+        c.strokeStyle = '#0284c7';
+        c.lineWidth = Math.max(1.5, width * 0.007);
+        c.beginPath(); c.roundRect(fx - fw / 2, fy - fh / 2, fw, fh, 8); c.fill(); c.stroke();
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.roundRect(fx - fw * 0.22, fy - fh * 0.36, fw * 0.44, fh * 0.26, 4); c.fill();
+        if (width > 150) {
+          c.fillStyle = '#0c4a6e';
+          c.font = '900 11px "Noto Sans JP"';
+          c.textAlign = 'center';
+          c.fillText('🛏️ 布団', fx, fy + fh * 0.24);
+        }
+      } else {
+        c.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        c.strokeStyle = 'rgba(125, 211, 252, 0.32)';
+        c.lineWidth = 1.5;
+        c.beginPath(); c.roundRect(fx - fw / 2, fy - fh / 2, fw, fh, 8); c.fill(); c.stroke();
+      }
+      c.restore();
+
+      // 5) 先客のいる偽布団（消灯前によく見ると端から赤い目＆青白い手が見える！）
+      if (state.fakeFuton) {
+        const kx = state.fakeFuton.x * width;
+        const ky = state.fakeFuton.y * height;
+        const kw = state.fakeFuton.w * width;
+        const kh = state.fakeFuton.h * height;
+        c.save();
+        if (isLit || state.flashAlpha > 0.1) {
+          c.globalAlpha = isLit ? 1 : state.flashAlpha;
+          c.fillStyle = '#bae6fd';
+          c.strokeStyle = '#0284c7';
+          c.lineWidth = Math.max(1.5, width * 0.007);
+          c.beginPath(); c.roundRect(kx - kw / 2, ky - kh / 2, kw, kh, 8); c.fill(); c.stroke();
+          // 端から覗く赤い目と青白い手（ヒント）
+          c.fillStyle = '#dc2626';
+          c.beginPath();
+          c.arc(kx - 5, ky - 2, Math.max(2, width * 0.008), 0, Math.PI * 2);
+          c.arc(kx + 5, ky - 2, Math.max(2, width * 0.008), 0, Math.PI * 2);
+          c.fill();
+          if (width > 150) {
+            c.fillStyle = '#991b1b';
+            c.font = '900 10px "Noto Sans JP"';
+            c.textAlign = 'center';
+            c.fillText('✋ 先客あり', kx, ky + kh * 0.26);
+          }
+        } else {
+          // 暗闇では本物の布団と全く同じシルエットに見える
+          c.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          c.strokeStyle = 'rgba(125, 211, 252, 0.32)';
+          c.lineWidth = 1.5;
+          c.beginPath(); c.roundRect(kx - kw / 2, ky - kh / 2, kw, kh, 8); c.fill(); c.stroke();
+        }
+        c.restore();
+      }
+
+      // 6) スマホ通知アイテム
+      if (state.phoneItem && (isLit || state.flashAlpha > 0.05)) {
+        const ph = state.phoneItem;
+        c.save();
+        c.globalAlpha = isLit ? 1 : state.flashAlpha;
+        c.fillStyle = '#1e293b';
+        c.strokeStyle = '#38bdf8';
+        c.lineWidth = 2;
+        c.beginPath(); c.arc(ph.x * width, ph.y * height, ph.r * minDim, 0, Math.PI * 2); c.fill(); c.stroke();
+        if (width > 150) {
+          c.font = '18px sans-serif';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText('📱', ph.x * width, ph.y * height);
+        }
+        c.restore();
+      }
+
+      // 7) 障害物
+      if (isLit || state.flashAlpha > 0.05) {
+        c.save();
+        c.globalAlpha = isLit ? 1 : state.flashAlpha;
+        for (const o of state.obstacles) {
+          const ox = o.x * width;
+          const oy = o.y * height;
+          const or = o.r * minDim;
+          const d = DEATHS.find(x => x.id === o.deathId);
+          c.fillStyle = d.type === 'horror' ? 'rgba(69, 10, 10, 0.88)' : 'rgba(15, 23, 42, 0.86)';
+          c.strokeStyle = d.type === 'horror' ? '#ef4444' : '#f59e0b';
+          c.lineWidth = Math.max(1.5, width * 0.006);
+          c.beginPath(); c.arc(ox, oy, or, 0, Math.PI * 2); c.fill(); c.stroke();
+
+          if (width > 150) {
+            c.font = `${Math.round(or * 0.88)}px sans-serif`;
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(d.icon, ox, oy - 3);
+            c.fillStyle = '#fef3c7';
+            c.font = '900 9px "Noto Sans JP"';
+            c.fillText(d.label, ox, oy + or * 0.56);
+          }
+        }
+        c.restore();
+      } else {
+        // 暗闇中でも「うろつく影」の赤い目だけはうっすら光る
+        for (const o of state.obstacles) {
+          if (o.moving) {
+            c.fillStyle = 'rgba(239, 68, 68, 0.8)';
+            c.beginPath();
+            c.arc(o.x * width - 5, o.y * height, 2.5, 0, Math.PI * 2);
+            c.arc(o.x * width + 5, o.y * height, 2.5, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+      }
+
+      // 8) スイッチ（START）
+      const sx = state.startBtn.x * width;
+      const sy = state.startBtn.y * height;
+      const sr = state.startBtn.r * minDim;
+      if (isLit) {
+        c.save();
+        c.fillStyle = '#fef3c7';
+        c.strokeStyle = '#f59e0b';
+        c.lineWidth = Math.max(2, width * 0.008);
+        c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill(); c.stroke();
+        if (width > 150) {
+          c.fillStyle = '#0f172a';
+          c.font = '900 11px "Noto Sans JP"';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText('💡 スイッチ', sx, sy - 5);
+          c.fillStyle = '#dc2626';
+          c.font = '900 9px "Noto Sans JP"';
+          c.fillText('長押しで消灯', sx, sy + 10);
+        }
+        c.restore();
+      }
+
+      // 9) 【超重要】クリア時＆死亡時の軌跡リアルタイム再生！
+      if ((isClearReplay || isDeathReplay) && state.fullPath.length > 1) {
+        const count = Math.max(2, Math.floor(state.fullPath.length * replayProg));
+        c.save();
+        c.lineWidth = Math.max(2.5, width * 0.015);
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        if (isClearReplay) {
+          c.strokeStyle = '#34d399';
+          c.shadowColor = '#fde047';
+          c.shadowBlur = 12;
+        } else {
+          c.strokeStyle = '#ef4444';
+          c.setLineDash([8, 5]);
+        }
+
+        c.beginPath();
+        c.moveTo(state.fullPath[0].x * width, state.fullPath[0].y * height);
+        for (let i = 1; i < count; i++) {
+          c.lineTo(state.fullPath[i].x * width, state.fullPath[i].y * height);
+        }
+        c.stroke();
+        c.setLineDash([]);
+
+        // 再生完了時の吹き出し・マーク
+        if (replayProg >= 0.98 && width > 150) {
+          if (isClearReplay) {
+            c.fillStyle = '#059669';
+            c.strokeStyle = '#fde047';
+            c.lineWidth = 2;
+            c.beginPath(); c.roundRect(fx - 58, fy + fh / 2 + 6, 116, 26, 8); c.fill(); c.stroke();
+            c.fillStyle = '#ffffff';
+            c.font = '900 12px "Noto Sans JP"';
+            c.textAlign = 'center';
+            c.fillText(`SAFE! +${state.timeLeft.toFixed(2)}s`, fx, fy + fh / 2 + 23);
+          } else if (state.replayHitPos && state.replayDeath) {
+            const hx = state.replayHitPos.x * width;
+            const hy = state.replayHitPos.y * height;
+            c.font = '28px sans-serif';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText('💥', hx, hy);
+
+            const label = state.replayDeath.callout;
+            const bx = Math.max(76, Math.min(width - 76, hx));
+            const by = hy > height * 0.25 ? hy - 32 : hy + 34;
+            c.fillStyle = '#dc2626';
+            c.strokeStyle = '#ffffff';
+            c.lineWidth = 2;
+            c.beginPath(); c.roundRect(bx - 72, by - 13, 144, 26, 8); c.fill(); c.stroke();
+            c.fillStyle = '#ffffff';
+            c.font = '900 11px "Noto Sans JP"';
+            c.fillText(label, bx, by + 1);
+          }
+        }
+        c.restore();
+      }
+    }
+
+    function drawScene() {
+      const isLit = state.phase === 'memory' || state.phase === 'replay_clear' || state.phase === 'replay_death';
+      drawRoomToContext(
+        ctx, W, H, isLit,
+        state.replayProgress,
+        state.phase === 'replay_clear',
+        state.phase === 'replay_death'
+      );
+
+      // 消灯前の蛍光灯チカつき（夜8〜）
+      if (state.phase === 'memory' && state.flickerDark > 0) {
+        ctx.fillStyle = `rgba(0, 0, 0, ${state.flickerDark})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 暗闇スワイプ中のエフェクト（指マーカー・背後から迫る赤い目・赤黒い霧）
+      if (state.phase === 'dark_drag') {
+        // 直近の軌跡だけうっすら光る
+        const tail = state.fullPath.slice(-24);
+        if (tail.length > 1) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tail[0].x * W, tail[0].y * H);
+          for (let i = 1; i < tail.length; i++) ctx.lineTo(tail[i].x * W, tail[i].y * H);
+          ctx.stroke();
+        }
+
+        // 指マーカー
+        ctx.save();
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(state.pointer.x, state.pointer.y, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 背後から迫る赤い目
+        ctx.save();
+        ctx.fillStyle = '#ef4444';
+        ctx.shadowColor = '#dc2626';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.ellipse(state.chaser.x - 10, state.chaser.y, 5, 3, 0, 0, Math.PI * 2);
+        ctx.ellipse(state.chaser.x + 10, state.chaser.y, 5, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 残り時間に応じた赤黒いビネット
+        const danger = 1 - Math.max(0, state.timeLeft / state.timeLimit);
+        const vig = ctx.createRadialGradient(
+          state.pointer.x, state.pointer.y, 35,
+          state.pointer.x, state.pointer.y, Math.max(W, H) * (0.92 - danger * 0.44)
+        );
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, `rgba(${Math.round(115 * danger)}, 0, 0, ${0.58 + danger * 0.36})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // --- 13. リザルト画面 ＆ ミニ軌跡リプレイ ---
+    function playMiniReplay() {
+      if (miniRafId) cancelAnimationFrame(miniRafId);
+      const startTime = performance.now();
+      const duration = 650;
+      function loop(now) {
+        const prog = Math.min(1, (now - startTime) / duration);
+        drawRoomToContext(miniCtx, 96, 128, true, prog, false, true);
+        if (prog < 1) miniRafId = requestAnimationFrame(loop);
+      }
+      miniRafId = requestAnimationFrame(loop);
+    }
+
+    function showResultScreen(death) {
+      state.phase = 'result';
+      const clearedNights = state.night - 1;
+      const isNewBest = saveBestNight(clearedNights);
+      const disc = markDiscovered(death.id);
+      const rank = getRankTitle(state.night);
+      const best = getBestNight();
+
+      els.gameScreen.classList.add('hidden');
+      els.resultScreen.classList.remove('hidden');
+      loadAdInto('result-ad-slot');
+
+      els.resultNewBest.classList.toggle('hidden', !isNewBest);
+      els.resultNewDeath.classList.toggle('hidden', !disc.isNew);
+      els.resultNightText.textContent = `第${state.night}夜で死亡`;
+      els.resultRankBadge.textContent = rank;
+      els.resultDeathBadgeName.textContent = `【${death.titleBadge}】`;
+
+      // 初獲得称号のときは赤いハンコ風スタンプ「ドン！」アニメーション＋効果音
+      els.resultTitleStamp.classList.remove('animate-title-stamp');
+      if (disc.isNew) {
+        void els.resultTitleStamp.offsetWidth;
+        els.resultTitleStamp.classList.add('animate-title-stamp');
+        Sound.playStampSlam();
+      }
+
+      els.resultDeathNo.textContent = `称号 #${String(death.id).padStart(2, '0')}`;
+      els.resultDeathType.textContent = death.type === 'horror' ? 'ホラー' : 'クソゲー';
+      els.resultDeathType.className = death.type === 'horror'
+        ? 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-900/80 text-red-200'
+        : 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300';
+      els.resultDeathTitle.textContent = death.title;
+      els.resultDeathDesc.textContent = death.desc;
+
+      playMiniReplay();
+
+      document.getElementById('share-x-btn').onclick = () => {
+        const text = `『電気を消したら3秒で布団に入れ 〜暗闇一筆書きエンドレス〜』\n到達：第${state.night}夜（BEST: 第${best}夜）\n生還ランク：${rank}\n最期の称号：💥【${death.titleBadge}】\n称号コンプ：${disc.count}/${DEATHS.length}\n#電気を消したら3秒で布団に入れ #クソゲー #個人開発`;
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      };
+    }
+
+    function returnToTitle() {
+      clearTimers();
+      clearAdSlots();
+      Sound.stopDrone();
+      state.phase = 'title';
+      els.gameScreen.classList.add('hidden');
+      els.resultScreen.classList.add('hidden');
+      els.titleScreen.classList.remove('hidden');
+      updateTitleStats();
+    }
+
+    // --- 14. タイトル統計・死因図鑑・サウンドUI ---
+    function updateTitleStats() {
+      const best = getBestNight();
+      const count = getDiscovered().length;
+      els.titleBestNight.textContent = `第${best}夜`;
+      els.titleBestRank.textContent = best > 0 ? getRankTitle(best) : '未挑戦';
+      els.titleDexCount.textContent = `${count} / ${DEATHS.length}`;
+    }
+
+    function openDex() {
+      const discovered = getDiscovered();
+      els.modalDexProgress.textContent = `獲得済み：${discovered.length} / ${DEATHS.length}`;
+      els.dexList.innerHTML = DEATHS.map(d => {
+        const found = discovered.includes(d.id);
+        const badge = d.type === 'horror'
+          ? '<span class="px-1.5 py-0.5 rounded bg-red-900/90 text-red-200 text-[9px] font-black ml-1">ホラー</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black ml-1">クソゲー</span>';
+        return `
+          <div class="p-3 rounded-xl border ${found ? 'bg-slate-800/90 border-slate-700' : 'bg-slate-950/70 border-slate-800/60'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-black ${found ? 'text-amber-400' : 'text-slate-600'}">
+                #${String(d.id).padStart(2, '0')} ${found ? `【${d.titleBadge}】` : '【？？？？？】'}${badge}
+              </span>
+              <span class="text-[10px] font-bold ${found ? 'text-emerald-400' : 'text-slate-600'}">
+                ${found ? '獲得済' : '未獲得'}
+              </span>
+            </div>
+            <div class="text-[11px] font-bold mb-0.5 ${found ? 'text-white' : 'text-slate-600'}">
+              ${found ? d.title : '？？？'}
+            </div>
+            <p class="text-[11px] leading-relaxed ${found ? 'text-slate-300' : 'text-slate-600'}">
+              ${found ? d.desc : 'まだこの称号を獲得していません。'}
+            </p>
+          </div>`;
+      }).join('');
+      els.dexModal.classList.remove('hidden');
+    }
+
+    function syncSoundUI() {
+      document.querySelectorAll('.sound-icon').forEach(el => el.textContent = Sound.enabled ? '🔊' : '🔇');
+      document.querySelectorAll('.sound-label').forEach(el => el.textContent = Sound.enabled ? '音 ON' : '音 OFF');
+    }
+
+    ['sound-toggle-title', 'sound-toggle-game'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        Sound.init();
+        Sound.enabled = !Sound.enabled;
+        if (!Sound.enabled) Sound.stopDrone();
+        syncSoundUI();
+      });
+    });
+
+    document.getElementById('start-btn').addEventListener('click', startNewRun);
+    document.getElementById('retry-btn').addEventListener('click', startNewRun);
+    document.getElementById('back-to-title-btn').addEventListener('click', returnToTitle);
+    document.getElementById('replay-mini-btn').addEventListener('click', playMiniReplay);
+    document.getElementById('open-dex-title-btn').addEventListener('click', openDex);
+    document.getElementById('open-dex-result-btn').addEventListener('click', openDex);
+    document.getElementById('close-dex-btn').addEventListener('click', () => els.dexModal.classList.add('hidden'));
+
+    // 初期化
+    syncSoundUI();
+    updateTitleStats();
+    renderPastGames();
+  </script>
+</body>
+</html>
